@@ -144,7 +144,7 @@ def distance_miles(origin: Tuple[float, float], point: dict) -> Optional[float]:
         math.sin((lat2 - lat1) / 2) ** 2
         + math.cos(lat1) * math.cos(lat2) * math.sin((lon2 - lon1) / 2) ** 2
     )
-    return 2 * EARTH_RADIUS_MILES * math.asin(math.sqrt(a))
+    return 2 * EARTH_RADIUS_MILES * math.asin(math.sqrt(min(1.0, a)))
 
 
 def query_tokens(value: object) -> set:
@@ -281,12 +281,13 @@ def fetch_studies(args: argparse.Namespace) -> Tuple[List[dict], bool]:
     )
     params = {
         "query.cond": args.condition,
-        "query.locn": location_query,
         "filter.overallStatus": "|".join(OPEN_STATUSES),
         "format": "json",
         "pageSize": str(PAGE_SIZE),
         "fields": fields,
     }
+    if location_query:
+        params["query.locn"] = location_query
     if args.terms:
         params["query.term"] = args.terms
     if getattr(args, "near", None):
@@ -390,7 +391,7 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--condition", required=True, help="Cancer type or condition")
     parser.add_argument("--terms", default="", help="Stage, biomarker, or treatment terms")
-    parser.add_argument("--country", required=True)
+    parser.add_argument("--country", default="", help="Country name (optional when --near is provided)")
     parser.add_argument("--state", default="", help="State, province, or region")
     parser.add_argument("--city", default="")
     parser.add_argument(
@@ -413,6 +414,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
     )
     parser.add_argument("--output", type=Path, help="Write JSON to this path")
     args = parser.parse_args(argv)
+    if not clean(args.country) and not args.near:
+        parser.error("provide --country or --near")
     args.country = normalize_country(args.country)
     args.state = normalize_state(args.state)
     args.city = clean(args.city)

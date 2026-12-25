@@ -98,7 +98,7 @@ The skill supports decisions with current evidence. It does not diagnose cancer,
 4. [`test_search_trials.py`](tests/test_search_trials.py) covers location normalization, distance filtering, site-status handling, pagination, criteria previews, and relevance ordering.
 5. [`openai.yaml`](skills/fuck-cancer/agents/openai.yaml) contains the Codex skill metadata.
 
-Google Doc mode, the default, uses the user's connected Google Drive integration; if it is not connected, the skill asks the user to enable it before writing. Local Markdown mode requires no account, database, or API key. The trial-search helper requires no API key, uses only Python's standard library, and requires Python 3.8 or newer.
+Google Doc mode, the default, uses the user's connected Google Drive integration; if it is not connected, the skill asks the user to enable it before writing. Local Markdown mode requires no account, database, or API key. The trial-search helper requires no API key, uses only Python's standard library, and requires Python 3.9 or newer.
 
 ## License
 
